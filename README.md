@@ -1,0 +1,61 @@
+# Open Model Kit™
+
+**Open-weight AI models, ready to run.**
+
+Running an open-weight AI model on your own computer takes more than downloading its weights. You
+also need the right engine, the right settings, and a machine that can actually run it. When those
+pieces travel separately, trying a model or comparing engines means assembling everything by hand
+every time.
+
+Open Model Kit is an open format that packs a tested combination into one ready-to-run kit: the
+model weights, the exact engine build they were tested with, the settings to run them well, and
+measured results on real machines.
+
+Instead of rebuilding a setup from scattered guides, anyone can pick a kit, check whether it fits
+their device, verify that every file is authentic, and run it offline.
+
+## What a kit contains
+
+| Part | |
+|---|---|
+| **Weights** | The model files, with clear credit to who trained and quantized them. |
+| **Engine** | The exact official release of the engine the kit was tested on, untouched. |
+| **Recipe** | The launch options, context size, and sampling settings that make the model work at its best. |
+| **Hardware** | The minimum requirements, plus real speed and memory measurements on tested devices. |
+
+Everything lives in a plain folder described by a single manifest file. Making a kit does not mean
+training a model: anyone who gets a model running well can share their working setup as a kit.
+
+## Principles
+
+1. **Complete.** A kit holds everything needed to run the model. Once it is on your device, nothing
+   has to stay online.
+2. **Reproducible.** Same weights, same engine build, same recipe: the same behaviour on the same
+   machine.
+3. **Tested, not claimed.** A kit records the real machines it ran on, with measured speed and
+   memory. Every new test adds evidence.
+4. **Attributed.** Every kit names who trained the model, who quantized it, who built the engine,
+   and who packaged the kit.
+5. **Original, untouched.** Weights and engines stay identical to what their authors published.
+   Every file can be checked against its original publisher before anything runs.
+6. **Agnostic.** Any open-weight model, any engine, any operating system, any host. A kit is plain
+   files and their hashes, so any tool or app can use the same format and share the same local
+   store.
+
+## Start using Open Model Kit
+
+Use the reference tool to pull, verify, run, and test kits on macOS, Linux, and Windows, or read
+the specification to build support into your own app.
+
+- **[Install and run your first kit →](docs/cli.md)** CLI guide and commands
+- **[Read Specification 0.1 →](spec/omk-0.1.md)** format, security model, and client guide
+- **[Integrate into an app →](docs/cli-json.md)** JSON interface and shared store
+- **[Contribute on GitHub →](CONTRIBUTING.md)** issues, format proposals, and source code
+
+---
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Maintainers](MAINTAINERS.md) ·
+[Apache-2.0](LICENSE)
+
+Open Model Kit defines the format and tools. Each kit author is responsible for the licenses and
+redistribution rights of what they publish.

@@ -1,0 +1,68 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Cross-compile every target
+        shell: bash
+        run: |
+          for t in darwin/arm64 darwin/amd64 linux/amd64 linux/arm64 windows/amd64 windows/arm64; do
+            CGO_ENABLED=0 GOOS=${t%/*} GOARCH=${t#*/} go build -o /dev/null ./cmd/omk
+          done
+
+  # A real kit on Linux and Windows: a tiny model with the llama.cpp CPU build, assembled from
+  # official assets, then check, verify and test.
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-x64-cpu
+            asset: llama-b12977-bin-ubuntu-x64.tar.gz
+            command: "{engine}/llama-b12977/llama-server"
+          - os: windows-latest
+            platform: windows-x64-cpu
+            asset: llama-b12977-bin-win-cpu-x64.zip
+            command: "{engine}/llama-server"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build omk
+        shell: bash
+        run: go build -o omk$([ "$RUNNER_OS" = Windows ] && echo .exe) ./cmd/omk
+      - name: Assemble a test kit
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          ASSET: ${{ matrix.asset }}
+          COMMAND: ${{ matrix.command }}
+        run: bash testdata/ci-kit.sh
+      - name: check, verify, test
+        shell: bash
+        run: |
+          ./omk check ci-kit
+          ./omk verify ci-kit --source
+          ./omk test ci-kit --name CI --no-write

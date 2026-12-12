@@ -1,0 +1,7 @@
+/omk
+/omk.exe
+/dist/
+/ci-kit/
+*.part
+.DS_Store
+.wrangler/

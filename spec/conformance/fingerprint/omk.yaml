@@ -1,0 +1,67 @@
+# A valid kit used by the tests.
+omk: "0.1"
+name: Test-Model-Q4
+version: "1"
+
+model:
+  repo: example/test-model
+  license: apache-2.0
+  type: [text]
+  capabilities: [tools]
+  quantization:
+    by: Example
+    revision: "abc"
+  files:
+    - file: model/test.gguf
+      role: weights
+      url: https://huggingface.co/example/test-model-GGUF/resolve/abc/test.gguf
+      sha256: 1111111111111111111111111111111111111111111111111111111111111111
+      size: 10
+    - file: model/LICENSE
+      role: license
+      sha256: 2222222222222222222222222222222222222222222222222222222222222222
+      size: 5
+
+engine:
+  name: llama.cpp
+  kind: binary
+  tested: b1
+  platforms:
+    macos-arm64-metal:
+      assets:
+        - file: engine/macos-arm64-metal/llama-b1-bin-macos-arm64.tar.gz
+          url: https://github.com/ggml-org/llama.cpp/releases/download/b1/llama-b1-bin-macos-arm64.tar.gz
+          sha256: 3333333333333333333333333333333333333333333333333333333333333333
+          size: 7
+    windows-x64-cuda12:
+      command: ["{engine}/llama-server"]
+      assets:
+        - file: engine/windows-x64-cuda12/llama-b1-bin-win-cuda-12.4-x64.zip
+          url: https://github.com/ggml-org/llama.cpp/releases/download/b1/llama-b1-bin-win-cuda-12.4-x64.zip
+          sha256: 4444444444444444444444444444444444444444444444444444444444444444
+          size: 8
+  launch:
+    command: ["{engine}/llama-b1/llama-server"]
+    args:
+      - ["-m", "{weights}"]
+      - ["--mmproj", "{mmproj}"]
+      - ["--port", "{port}"]
+      - ["--temp", "{sampling.temperature}"]
+      - "{recipe.args}"
+    ready: { http: /health }
+    api: /v1
+
+recipe:
+  context: 16384
+  args: ["--lazy-mode", "auto"]
+  sampling: { temperature: 1.0, top_k: 20 }
+  reasoning:
+    default: low
+    levels:
+      low: { reasoning_effort: low }
+      none: { reasoning_effort: none }
+
+credits:
+  model: Example
+  engine: ggml-org
+  kit: Tester

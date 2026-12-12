@@ -1,0 +1,4 @@
+# Text files keep LF line endings on every system: the conformance vectors and the test fixtures
+# are compared byte for byte.
+* text=auto eol=lf
+*.ps1 text eol=lf

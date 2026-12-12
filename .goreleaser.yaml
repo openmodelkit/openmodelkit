@@ -1,0 +1,58 @@
+# Release of the omk CLI. Run by .github/workflows/release.yml on a v* tag.
+# Check locally with: goreleaser release --snapshot --clean
+version: 2
+project_name: omk
+
+before:
+  hooks:
+    - go mod tidy
+    - go test ./...
+
+builds:
+  - id: omk
+    main: ./cmd/omk
+    binary: omk
+    env:
+      - CGO_ENABLED=0
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }} -X main.commit={{ .ShortCommit }}
+
+archives:
+  - id: omk
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "omk_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - NOTICE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+nfpms:
+  - id: omk
+    package_name: omk
+    homepage: https://github.com/openmodelkit/openmodelkit
+    description: Check, verify, run and test Open Model Kits.
+    maintainer: Open Model Kit maintainers
+    license: Apache-2.0
+    formats: [deb, rpm]
+    file_name_template: "omk_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+release:
+  github:
+    owner: openmodelkit
+    name: openmodelkit
+  draft: true
+  prerelease: auto
+
+changelog:
+  use: github

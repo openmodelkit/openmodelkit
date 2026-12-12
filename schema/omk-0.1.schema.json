@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openmodelkit.org/schema/omk-0.1.schema.json",
+  "title": "Open Model Kit manifest 0.1",
+  "type": "object",
+  "required": ["omk", "name", "model", "engine", "recipe", "credits"],
+  "properties": {
+    "omk": { "const": "0.1" },
+    "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "maxLength": 128 },
+    "version": { "type": "string", "minLength": 1 },
+    "model": {
+      "type": "object",
+      "required": ["repo", "license", "type", "files"],
+      "properties": {
+        "repo": { "type": "string", "minLength": 1 },
+        "license": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "capabilities": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+        "openness": { "type": "string" },
+        "quantization": {
+          "type": "object",
+          "properties": {
+            "by": { "type": "string" },
+            "repo": { "type": "string" },
+            "variant": { "type": "string" },
+            "revision": { "type": "string" }
+          }
+        },
+        "sources": { "type": "object", "additionalProperties": { "type": "string" } },
+        "load": { "enum": ["file", "folder"] },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/modelFile" },
+          "contains": {
+            "type": "object",
+            "properties": { "role": { "const": "weights" } },
+            "required": ["role"]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      }
+    },
+    "engine": {
+      "type": "object",
+      "required": ["name", "kind", "tested", "platforms", "launch"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["binary", "python"] },
+        "release": { "type": "string" },
+        "compatible": { "type": "string" },
+        "tested": { "type": "string", "minLength": 1 },
+        "platforms": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/platformName" },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["assets"],
+            "properties": {
+              "assets": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/asset" } },
+              "command": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+              "env": { "type": "object", "additionalProperties": { "type": "string" } }
+            }
+          }
+        },
+        "launch": {
+          "type": "object",
+          "required": ["command", "ready", "api"],
+          "properties": {
+            "command": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+            "args": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  { "type": "string" },
+                  { "type": "array", "minItems": 1, "items": { "type": "string" } }
+                ]
+              }
+            },
+            "env": { "type": "object", "additionalProperties": { "type": "string" } },
+            "ready": {
+              "type": "object",
+              "required": ["http"],
+              "properties": { "http": { "type": "string", "pattern": "^/" } }
+            },
+            "api": { "type": "string", "pattern": "^/" },
+            "ui": { "type": "string", "pattern": "^/" },
+            "model": { "type": "string" }
+          }
+        }
+      }
+    },
+    "requires": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/platformName" },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "memory_gb": { "type": "number", "exclusiveMinimum": 0 },
+          "vram_gb": { "type": "number", "exclusiveMinimum": 0 },
+          "os": { "type": "string" },
+          "driver": { "type": "string" }
+        }
+      }
+    },
+    "recipe": {
+      "type": "object",
+      "properties": {
+        "context": { "type": "integer", "minimum": 1 },
+        "args": { "type": "array", "items": { "type": "string" } },
+        "sampling": { "type": "object", "additionalProperties": { "type": ["number", "string", "boolean"] } },
+        "reasoning": {
+          "type": "object",
+          "required": ["default", "levels"],
+          "properties": {
+            "default": { "type": "string" },
+            "levels": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": { "type": "object" }
+            }
+          }
+        }
+      }
+    },
+    "tested_on": { "type": "array", "items": { "$ref": "#/$defs/result" } },
+    "credits": {
+      "type": "object",
+      "required": ["model", "engine", "kit"],
+      "properties": {
+        "model": { "type": "string" },
+        "quantization": { "type": "string" },
+        "engine": { "type": "string" },
+        "kit": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "path": { "type": "string", "pattern": "^[^/\\\\][^\\\\]*$", "not": { "pattern": "(^|/)\\.\\.(/|$)" } },
+    "platformName": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+-[a-z0-9]+-[a-z0-9]+$"
+    },
+    "modelFile": {
+      "type": "object",
+      "required": ["file", "role", "sha256", "size"],
+      "properties": {
+        "file": { "allOf": [{ "$ref": "#/$defs/path" }, { "pattern": "^model/" }] },
+        "role": { "enum": ["weights", "weights-part", "mmproj", "draft", "config", "tokenizer", "license", "notice", "other"] },
+        "url": { "type": "string" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "size": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "required": ["file", "url", "sha256", "size"],
+      "properties": {
+        "file": { "allOf": [{ "$ref": "#/$defs/path" }, { "pattern": "^engine/" }] },
+        "role": { "enum": ["python", "wheel"] },
+        "url": { "type": "string" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "size": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "promptResult": {
+      "type": "object",
+      "required": ["prompt_tokens", "prompt_tps", "generated", "generation_tps"],
+      "properties": {
+        "prompt_tokens": { "type": "integer", "minimum": 1 },
+        "prompt_tps": { "type": "number", "minimum": 0 },
+        "generated": { "type": "integer", "minimum": 128 },
+        "generation_tps": { "type": "number", "minimum": 0 }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": ["platform", "machine", "engine", "context", "results", "peak_memory_gb", "date", "tested_by", "fingerprint"],
+      "properties": {
+        "platform": { "$ref": "#/$defs/platformName" },
+        "machine": { "type": "string", "minLength": 1 },
+        "os": { "type": "string" },
+        "engine": { "type": "string", "minLength": 1 },
+        "context": { "type": "integer", "minimum": 1 },
+        "results": {
+          "type": "object",
+          "required": ["short", "medium", "long"],
+          "properties": {
+            "short": { "$ref": "#/$defs/promptResult" },
+            "medium": { "$ref": "#/$defs/promptResult" },
+            "long": { "$ref": "#/$defs/promptResult" }
+          }
+        },
+        "peak_memory_gb": { "type": "number", "minimum": 0 },
+        "peak_vram_gb": { "type": "number", "minimum": 0 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "tested_by": { "type": "string", "minLength": 1 },
+        "fingerprint": { "$ref": "#/$defs/sha256" }
+      }
+    }
+  }
+}
