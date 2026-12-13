@@ -138,7 +138,8 @@
         "model": { "type": "string" },
         "quantization": { "type": "string" },
         "engine": { "type": "string" },
-        "kit": { "type": "string", "minLength": 1 }
+        "kit": { "type": "string", "minLength": 1 },
+        "attribution": { "type": "string", "minLength": 1 }
       }
     }
   },

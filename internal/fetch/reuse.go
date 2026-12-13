@@ -111,3 +111,16 @@ func copyPlain(src, dst string) error {
 	defer in.Close()
 	return writeFrom(in, dst)
 }
+
+// CloneOrCopy puts a copy of src at dst: a clone where the filesystem makes one (no space used
+// until either changes), else a plain copy. Never a hard link, so dst stays apart from src.
+func CloneOrCopy(src, dst string) error {
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		return err
+	}
+	_ = os.Remove(dst)
+	if err := cloneFile(src, dst); err == nil {
+		return nil
+	}
+	return copyPlain(src, dst)
+}

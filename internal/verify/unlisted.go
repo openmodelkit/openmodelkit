@@ -32,6 +32,10 @@ func Unlisted(kit *manifest.Kit) error {
 		if rel == ".git" && d.IsDir() {
 			return filepath.SkipDir
 		}
+		// A tool's own state for this folder, such as where omk push published it (spec §1).
+		if rel == ".omk" && d.IsDir() {
+			return filepath.SkipDir
+		}
 		if rel == ".gitattributes" || rel == ".gitignore" {
 			return nil
 		}

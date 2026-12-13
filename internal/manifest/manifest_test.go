@@ -168,3 +168,63 @@ func TestAppendResultReplacesEmptyList(t *testing.T) {
 		t.Fatalf("tested_on = %d lines", len(m.TestedOn))
 	}
 }
+
+func TestDropResults(t *testing.T) {
+	raw := []byte(`omk: "0.1"
+name: k
+# a comment the author keeps
+recipe:
+  context: 16384
+
+tested_on:
+  - platform: a
+    machine: M1
+    engine: b1
+    context: 16384
+    results:
+      short: { prompt_tokens: 1, prompt_tps: 1, generated: 200, generation_tps: 1 }
+      medium: { prompt_tokens: 1, prompt_tps: 1, generated: 200, generation_tps: 1 }
+      long: { prompt_tokens: 1, prompt_tps: 1, generated: 200, generation_tps: 1 }
+    peak_memory_gb: 1
+    date: "2026-12-12"
+    tested_by: Jo
+    fingerprint: "old"
+  - platform: b
+    machine: M2
+    engine: b1
+    context: 16384
+    results:
+      short: { prompt_tokens: 1, prompt_tps: 1, generated: 200, generation_tps: 1 }
+      medium: { prompt_tokens: 1, prompt_tps: 1, generated: 200, generation_tps: 1 }
+      long: { prompt_tokens: 1, prompt_tps: 1, generated: 200, generation_tps: 1 }
+    peak_memory_gb: 1
+    date: "2026-12-12"
+    tested_by: Jo
+    fingerprint: "new"
+
+credits:
+  kit: Jo
+`)
+	out, n, err := DropResults(raw, func(r Result) bool { return r.Fingerprint == "new" })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n != 1 {
+		t.Fatalf("dropped %d", n)
+	}
+	m, err := Parse(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(m.TestedOn) != 1 || m.TestedOn[0].Machine != "M2" {
+		t.Errorf("kept %+v", m.TestedOn)
+	}
+	if m.Credits["kit"] != "Jo" || !strings.Contains(string(out), "# a comment the author keeps") {
+		t.Errorf("the rest of the manifest must stay:\n%s", out)
+	}
+
+	same, n, _ := DropResults(raw, func(Result) bool { return true })
+	if n != 0 || string(same) != string(raw) {
+		t.Error("nothing to drop leaves the manifest untouched")
+	}
+}

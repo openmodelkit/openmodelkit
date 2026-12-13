@@ -94,6 +94,9 @@ func cmdInfo(_ context.Context, args []string) error {
 	if len(credits) > 0 {
 		rows = append(rows, []string{"Credits", strings.Join(credits, " · ")})
 	}
+	if a := m.Credits["attribution"]; a != "" {
+		rows = append(rows, []string{"Attribution", a})
+	}
 	rows = append(rows, []string{"Folder", kit.Dir})
 	for i := range rows {
 		rows[i][0] = u.Dim(rows[i][0])

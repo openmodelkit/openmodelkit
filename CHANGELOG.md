@@ -1,0 +1,46 @@
+# Changelog
+
+Changes to `omk` and to the specification, newest first. Changes to the format are marked
+*Spec*, since they matter to everyone who publishes kits or writes a client. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [0.2.0] - 2026-12-13
+
+Publishing a kit now takes two commands.
+
+### Added
+
+- `omk build <folder>` prepares a kit for publishing and publishes nothing. With no `omk.yaml` it
+  writes a first one from the files in the folder and marks with `TODO` what only the author
+  knows. Then it computes the hashes, checks the manifest, the folder and the model files, runs
+  the standard test on this machine and writes the model card from the manifest and the
+  measurements. Run again, it redoes only what changed. `-t org/kit` names the kit for the card.
+- `omk push <folder> org/kit` publishes a kit to Hugging Face and tags its version. A file already
+  on Hugging Face with the same hash, at the `url` the manifest gives, is copied there
+  server-side and never leaves your machine. `--dry-run`, `--private`, `--reference` (publish
+  files that have a `url` only as that link) and `--upload-all`. A version already published is
+  refused.
+- `omk push --out <folder>` writes a kit the way any other host serves it, for you to upload with
+  your own tool.
+- The kit folder remembers where it was published, in `.omk/destinations`, so later builds and
+  pushes need no name.
+- *Spec*: `credits.attribution`, optional, for the sentence a model's authors ask to be shown
+  wherever it is redistributed. The model card and `omk info` show it.
+
+### Changed
+
+- *Spec*: kit names should end in `-OMK`, and kits on hosts with tags should carry the tag `omk`.
+  Neither makes a folder a kit; only a valid `omk.yaml` does.
+- *Spec*: the publisher of a kit answers for the right to redistribute its files and for meeting
+  their licenses. Checks made by a client are aids.
+- *Spec*: a kit folder on its author's machine may hold a `.omk` folder for tools' own state. It
+  is not part of the kit and is never published.
+
+## [0.1.0] - 2026-12-12
+
+First release: specification 0.1, its JSON schema, and `omk` with `run`, `pull`, `verify`,
+`check`, `test`, `list`, `rm`, `hash`, `store` and `info`, for macOS, Linux and Windows.
+
+[0.2.0]: https://github.com/openmodelkit/openmodelkit/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/openmodelkit/openmodelkit/releases/tag/v0.1.0

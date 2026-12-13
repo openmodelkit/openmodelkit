@@ -186,6 +186,27 @@ func cmdHash(_ context.Context, args []string) error {
 		return err
 	}
 	u := newUI(false)
+	raw, err := hashKit(u, s, kit)
+	if err != nil {
+		return err
+	}
+	parsed, err := manifest.Parse(raw)
+	if err != nil {
+		return err
+	}
+	if err := manifest.Validate(raw, parsed); err != nil {
+		u.Println("")
+		return fmt.Errorf("hashes written, but the manifest is not valid yet:\n%w", err)
+	}
+	u.Println("")
+	u.Println("%s", u.Green("Hashes written; the manifest is valid."))
+	return nil
+}
+
+// hashKit computes the SHA-256 and size of every file the manifest lists, writes the ones that
+// changed into omk.yaml, and returns the manifest as written. Files in model/ or engine/ the
+// manifest does not list are reported.
+func hashKit(u *ui.UI, s *store.Store, kit *manifest.Kit) ([]byte, error) {
 	m := kit.Manifest
 	raw := kit.Raw
 
@@ -222,13 +243,13 @@ func cmdHash(_ context.Context, args []string) error {
 
 	for i, f := range m.Model.Files {
 		if err := hashOne(fmt.Sprintf("$.model.files[%d]", i), f); err != nil {
-			return err
+			return nil, err
 		}
 	}
 	for _, p := range m.PlatformNames() {
 		for j, a := range m.Engine.Platforms[p].Assets {
 			if err := hashOne(fmt.Sprintf("$.engine.platforms.'%s'.assets[%d]", p, j), a); err != nil {
-				return err
+				return nil, err
 			}
 		}
 	}
@@ -249,19 +270,9 @@ func cmdHash(_ context.Context, args []string) error {
 	}
 
 	if err := manifest.WriteFile(kit.Dir, raw); err != nil {
-		return err
+		return nil, err
 	}
-	parsed, err := manifest.Parse(raw)
-	if err != nil {
-		return err
-	}
-	if err := manifest.Validate(raw, parsed); err != nil {
-		u.Println("")
-		return fmt.Errorf("hashes written, but the manifest is not valid yet:\n%w", err)
-	}
-	u.Println("")
-	u.Println("%s", u.Green("Hashes written; the manifest is valid."))
-	return nil
+	return raw, nil
 }
 
 func cmdStore(_ context.Context, args []string) error {

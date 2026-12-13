@@ -158,3 +158,49 @@ func WriteFile(dir string, raw []byte) error {
 	_ = os.Chmod(f.Name(), 0o644)
 	return os.Rename(f.Name(), path)
 }
+
+// DropResults removes the tested_on lines keep refuses, and returns the manifest and how many
+// were removed. The kept lines are written back in their order.
+func DropResults(raw []byte, keep func(Result) bool) ([]byte, int, error) {
+	m, err := Parse(raw)
+	if err != nil {
+		return nil, 0, err
+	}
+	var kept []Result
+	for _, r := range m.TestedOn {
+		if keep(r) {
+			kept = append(kept, r)
+		}
+	}
+	dropped := len(m.TestedOn) - len(kept)
+	if dropped == 0 {
+		return raw, 0, nil
+	}
+
+	// tested_on is a top-level key: its block runs to the next line that starts a top-level key.
+	lines := strings.Split(strings.TrimRight(string(raw), "\n"), "\n")
+	var out []string
+	in := false
+	for _, l := range lines {
+		top := l != "" && !strings.HasPrefix(l, " ") && !strings.HasPrefix(l, "#") && !strings.HasPrefix(l, "-")
+		if top {
+			in = strings.HasPrefix(l, "tested_on:")
+			if in {
+				continue
+			}
+		}
+		if !in {
+			out = append(out, l)
+		}
+	}
+	for len(out) > 0 && strings.TrimSpace(out[len(out)-1]) == "" {
+		out = out[:len(out)-1]
+	}
+	result := []byte(strings.Join(out, "\n") + "\n")
+	for _, r := range kept {
+		if result, err = AppendResult(result, r); err != nil {
+			return nil, 0, err
+		}
+	}
+	return result, dropped, nil
+}

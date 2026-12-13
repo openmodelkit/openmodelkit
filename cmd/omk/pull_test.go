@@ -28,3 +28,16 @@ func TestIsYes(t *testing.T) {
 		t.Error("empty answer must take the default")
 	}
 }
+
+func TestSaveDestinationPutsTheLatestFirst(t *testing.T) {
+	dir := t.TempDir()
+	for _, n := range []string{"acme/a-OMK", "acme/b-OMK", "ACME/a-OMK"} {
+		if err := saveDestination(dir, n); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := savedDestinations(dir)
+	if len(got) != 2 || got[0] != "ACME/a-OMK" || got[1] != "acme/b-OMK" {
+		t.Errorf("saved %v", got)
+	}
+}

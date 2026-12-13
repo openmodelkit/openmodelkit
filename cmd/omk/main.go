@@ -47,6 +47,8 @@ func init() {
 		{"pull", "omk pull <user/kit>", "get a kit (also host/user/kit, a URL, or a folder)", cmdPull},
 		{"list", "omk list", "list the kits you have pulled", cmdList},
 		{"rm", "omk rm <kit>...", "remove pulled kits and the files no other kit uses", cmdRm},
+		{"build", "omk build <folder> [-t org/kit]", "for kit authors: prepare a kit to publish (manifest, hashes, checks, test, card)", cmdBuild},
+		{"push", "omk push <folder> [org/kit]", "for kit authors: publish a kit to Hugging Face (or --out a folder for any host)", cmdPush},
 		{"hash", "omk hash <kit>", "for kit authors: compute every sha256 and size in omk.yaml", cmdHash},
 		{"store", "omk store [ls|path|set|move|gc]", "show, relocate or clean the store of kits", cmdStore},
 		{"version", "omk version", "print the version", cmdVersion},

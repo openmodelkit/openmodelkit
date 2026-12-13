@@ -42,7 +42,7 @@ again with the flag.
 | `engine_unverified` | the engine's files could not be confirmed with their publisher (offline, or the source no longer has them) | explain; run again with `--unverified-engine` only if the user accepts |
 | `engine_altered` | an engine file differs from what its publisher published | do not offer to continue: the kit was altered |
 | `engine_stopped` | the engine stopped on its own | show its log (`log` in `ready`) |
-| `declined` | the user answered no to a question (terminal mode only) | — |
+| `declined` | the user answered no to a question (terminal mode only) | |
 | `error` | anything else | show `message` |
 
 ## Exit status

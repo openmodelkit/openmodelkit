@@ -1,4 +1,4 @@
-# Open Model Kit — Specification 0.1 (draft)
+# Specification 0.1
 
 This document defines the format of an Open Model Kit: what a kit contains, how its manifest is
 written, how a kit is verified, run and tested, how kits are named, and where clients keep them.
@@ -27,7 +27,9 @@ Qwen4-35B-A3B-UD-Q4_K_M/
 - The manifest **must** be named `omk.yaml` and sit at the root of the kit.
 - Every file of the kit except `omk.yaml` and `README.md` **must** be listed in the manifest with
   its SHA-256. A kit published on a git host may also hold, at its root only, the host's `.git`
-  folder, `.gitattributes` and `.gitignore`; they are not part of the kit.
+  folder, `.gitattributes` and `.gitignore`; they are not part of the kit. A kit's folder on its
+  author's machine may hold, at its root, a `.omk` folder where tools keep their own state (such as
+  where the kit was published); it is not part of the kit and is never published.
 - Paths are relative to the kit root, use `/`, and **must not** contain `..`.
 - A kit **must not** contain symbolic links.
 
@@ -144,6 +146,7 @@ credits:
   quantization: Unsloth
   engine: ggml-org
   kit: "<kit author>"
+  attribution: "<the sentence the model's authors ask to show, if any>"
 ```
 
 The numbers above are illustrative.
@@ -263,7 +266,7 @@ manifest names it without. The engine runs with the kit root as its working dire
   kit's wheels and is not an installer (`pip`, `setuptools`, …). A client **must** refuse any other
   command: a manifest cannot start a program that is not its engine.
 - `args`: a list of strings and groups. A **group** (a list) is dropped whole when one of its
-  placeholders has no value — so `["--mmproj", "{mmproj}"]` disappears for a model without a
+  placeholders has no value, so `["--mmproj", "{mmproj}"]` disappears for a model without a
   projector. A string that is exactly `"{recipe.args}"` is replaced by the recipe's arguments.
 - `env`: environment variables, optional. Only settings are allowed, never paths: a value **must
   not** contain `/`, `\` or a placeholder, and the name **must** be one of `HF_HUB_OFFLINE`,
@@ -354,6 +357,13 @@ actually accept it.
 someone quantized it), the engine's authors (`engine`), and the kit's author (`kit`), who wrote the
 recipe and took the measurements. `model`, `engine` and `kit` are required. Nobody appears as the
 author of work that isn't theirs.
+
+`attribution` is optional. It holds the sentence the authors of the model ask to be shown wherever
+it is redistributed, word for word, such as "Built with Llama" or the line a `NOTICE` file asks
+for. A client that presents a kit to people, in a model card or an application, **should** show it.
+
+The publisher of a kit is responsible for having the right to redistribute its files and for
+meeting their licenses. Checks made by a client are aids and do not establish that a kit complies.
 
 ## 3. Verifying a kit
 
@@ -518,15 +528,21 @@ People get kits by name. A kit name has the form
 - **`host`** is where the kit is published. Without it, the host is `huggingface.co`. The first
   part of a name is a host when it contains a `.` or a `:`, or is `localhost`.
 - **`org`** is the publisher: the account or organization on that host.
-- **`kit`** is the kit, usually its manifest `name`.
+- **`kit`** is the kit, usually its manifest `name` followed by `-OMK`.
 - **`version`** is optional. Without it, a client takes the latest. `:2` and `:v2` name the same
   version.
 
 `org`, `kit` and `version` start with a letter or a digit and hold only letters, digits, `.`, `_`
 and `-`, with no `..`.
 
-Examples: `acme/Qwen4-35B-A3B-UD-Q4_K_M`, `acme/Qwen4-35B-A3B-UD-Q4_K_M:2`,
-`example.org/team/my-kit`.
+Examples: `acme/Qwen4-35B-A3B-UD-Q4_K_M-OMK`, `acme/Qwen4-35B-A3B-UD-Q4_K_M-OMK:2`,
+`example.org/team/my-kit-OMK`.
+
+A kit's name **should** end in `-OMK`, the way names on model hosts already end in the format of
+their files: whoever browses a host sees a package ready to run, not bare weights, and a search for
+`OMK` finds every kit. Where a host's pages carry tags, as Hugging Face's model cards do, a kit
+**should** also carry the tag `omk`. Neither makes a folder a kit: only a valid `omk.yaml` does
+(§2), and a client **must not** take a folder for a kit because of its name.
 
 Two different kits can never have the same name: a host gives each `org` to one owner, and the
 host is part of the name. Nobody assigns names. Names are compared without regard to case.
