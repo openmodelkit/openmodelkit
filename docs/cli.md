@@ -5,7 +5,7 @@ download):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/openmodelkit/openmodelkit/main/install.sh | sh
-omk run openmodelkit/Ternary-Bonsai-2.5-27B-PQ2_0
+omk run openmodelkit/Ternary-Bonsai-2.5-27B-PQ2_0-OMK
 ```
 
 `omk` is a small command-line tool that checks, verifies, runs and tests kits. One binary, no
