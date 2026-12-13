@@ -5,7 +5,7 @@ download):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/openmodelkit/openmodelkit/main/install.sh | sh
-omk run openmodelkit/Ternary-Bonsai-2.5-27B-PQ2_0-OMK
+omk run openmodelkit/Ternary-Bonsai-2.5-27B-PQ2_0-prism-OMK
 ```
 
 `omk` is a small command-line tool that checks, verifies, runs and tests kits. One binary, no
@@ -35,9 +35,9 @@ omk list                       # the kits you have
 omk rm <kit>                   # remove one, and the files no other kit uses
 ```
 
-A kit name is `user/kit`, like `acme/My-Model-Q4_K_M-OMK`: on the default host unless a host comes
+A kit name is `user/kit`, like `acme/My-Model-Q4_K_M-llamacpp-OMK`: on the default host unless a host comes
 first (`example.org/acme/my-kit`), with an optional `:version`. Once pulled, its last part alone is
-enough (`omk run My-Model-Q4_K_M-OMK`). Files are kept once in a store shared by every client that
+enough (`omk run My-Model-Q4_K_M-llamacpp-OMK`). Files are kept once in a store shared by every client that
 follows the spec, and files already on your computer in other tools' model caches are reused
 instead of downloaded. A download that is interrupted continues from where it stopped when the same
 command runs again.
@@ -51,7 +51,7 @@ Put the model files in `model/` and the engine's release assets, as published, i
 `engine/<platform>/` (for example `engine/macos-arm64-metal/`), then:
 
 ```bash
-omk build ./My-Model-Q4_K_M -t acme/My-Model-Q4_K_M-OMK
+omk build ./My-Model-Q4_K_M -t acme/My-Model-Q4_K_M-llamacpp-OMK
 ```
 
 `omk build` prepares the folder and publishes nothing. When there is no `omk.yaml` it writes a
@@ -72,7 +72,7 @@ replaced unless you pass `--card`.
 Then publish it:
 
 ```bash
-omk push ./My-Model-Q4_K_M acme/My-Model-Q4_K_M-OMK
+omk push ./My-Model-Q4_K_M acme/My-Model-Q4_K_M-llamacpp-OMK
 ```
 
 `omk push` uploads the kit to Hugging Face with your token (`hf auth login`, or `HF_TOKEN`) and

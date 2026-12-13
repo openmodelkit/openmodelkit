@@ -535,14 +535,22 @@ People get kits by name. A kit name has the form
 `org`, `kit` and `version` start with a letter or a digit and hold only letters, digits, `.`, `_`
 and `-`, with no `..`.
 
-Examples: `acme/Qwen4-35B-A3B-UD-Q4_K_M-OMK`, `acme/Qwen4-35B-A3B-UD-Q4_K_M-OMK:2`,
-`example.org/team/my-kit-OMK`.
+Examples: `acme/Qwen4-35B-A3B-UD-Q4_K_M-llamacpp-OMK`,
+`acme/Qwen4-35B-A3B-UD-Q4_K_M-llamacpp-OMK:2`, `example.org/team/my-kit-OMK`.
 
 A kit's name **should** end in `-OMK`, the way names on model hosts already end in the format of
 their files: whoever browses a host sees a package ready to run, not bare weights, and a search for
 `OMK` finds every kit. Where a host's pages carry tags, as Hugging Face's model cards do, a kit
 **should** also carry the tag `omk`. Neither makes a folder a kit: only a valid `omk.yaml` does
 (§2), and a client **must not** take a folder for a kit because of its name.
+
+Before `-OMK`, a kit's name **should** carry its engine, written as its authors name it, in lower
+case, with no dots or hyphens (`llamacpp` for llama.cpp, `mlxlm` for mlx-lm, `prism` for Prism ML's
+build of llama.cpp). The same weights can run on more than one engine, and an engine runs only on
+some machines, so whoever browses a host tells the kits apart before downloading. A manifest `name`
+usually ends the same way, as in `Qwen4-35B-A3B-UD-Q4_K_M-llamacpp`. The engine in a name is a label
+for people, like the rest of the name. A client **must not** rely on it, and shows where the engine
+really comes from (§3).
 
 Two different kits can never have the same name: a host gives each `org` to one owner, and the
 host is part of the name. Nobody assigns names. Names are compared without regard to case.
@@ -746,8 +754,10 @@ reported privately, as [SECURITY.md](../SECURITY.md) explains.
 
 - **Trusting the publisher.** A name says who published a kit, not that they are honest. A
   publisher can pair a genuine engine with weights that behave badly, and a name one letter away
-  from a known publisher can be someone else. As with any package registry, the user chooses whom
-  to trust, and a client shows the full name of the kit and where its engine comes from.
+  from a known publisher can be someone else. Anyone can publish an engine, a fork of a known one
+  included, and a kit can put any engine in its name. The files are checked against where they
+  were published, not against what the name says. As with any package registry, the user chooses
+  whom to trust, and a client shows the full name of the kit and where its engine comes from.
 - **The engine's own arguments.** Arguments are read by the engine, and every engine has options
   that widen what it does: loading code a model repository ships, serving files, opening a port.
   No list of forbidden arguments could be complete across engines, so the format does not pretend

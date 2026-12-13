@@ -5,6 +5,16 @@ Changes to `omk` and to the specification, newest first. Changes to the format a
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- *Spec*: before `-OMK`, a kit's name should carry its engine, written as its authors name it, in
+  lower case, with no dots or hyphens, as in `llamacpp`, `mlxlm` and `prism`. The engine in a name
+  is a label for people. A client never relies on it, and shows where the engine really comes from.
+- The published kits are renamed to `openmodelkit/Ternary-Bonsai-2.5-27B-PQ2_0-prism-OMK` and
+  `openmodelkit/LFM3-1.7B-Q4_K_M-llamacpp-OMK`. The old names still work.
+
 ## [0.2.0] - 2026-12-13
 
 Publishing a kit now takes two commands.
