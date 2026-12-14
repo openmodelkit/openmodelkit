@@ -7,13 +7,18 @@ Changes to `omk` and to the specification, newest first. Changes to the format a
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
 ### Changed
 
+- *Spec*: a model file may also be raw data under `.experts` and `.pack`, where some engines keep a
+  model's experts or its draft model beside the main file. Like every raw data file, they are
+  refused when they show a sign of code.
 - *Spec*: before `-OMK`, a kit's name should carry its engine, written as its authors name it, in
-  lower case, with no dots or hyphens, as in `llamacpp`, `mlxlm` and `prism`. The engine in a name
-  is a label for people. A client never relies on it, and shows where the engine really comes from.
-- The published kits are renamed to `openmodelkit/Ternary-Bonsai-2.5-27B-PQ2_0-prism-OMK` and
-  `openmodelkit/LFM3-1.7B-Q4_K_M-llamacpp-OMK`. The old names still work.
+  lower case, with no dots or hyphens. The engine in a name is a label for people. A client never
+  relies on it, and shows where the engine really comes from.
+- The kits published by the project are renamed to carry their engine. The old names still work.
+- The specification's examples use invented names for models, engines and publishers.
 
 ## [0.2.0] - 2026-12-13
 
@@ -52,5 +57,6 @@ Publishing a kit now takes two commands.
 First release: specification 0.1, its JSON schema, and `omk` with `run`, `pull`, `verify`,
 `check`, `test`, `list`, `rm`, `hash`, `store` and `info`, for macOS, Linux and Windows.
 
+[0.3.0]: https://github.com/openmodelkit/openmodelkit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/openmodelkit/openmodelkit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/openmodelkit/openmodelkit/releases/tag/v0.1.0

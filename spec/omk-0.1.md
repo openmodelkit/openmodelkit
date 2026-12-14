@@ -11,17 +11,17 @@ The key words **must**, **must not**, **should** and **may** are used as in RFC 
 A kit is a plain folder of files. It is not an archive.
 
 ```
-Qwen4-35B-A3B-UD-Q4_K_M/
-  omk.yaml                                   the manifest
-  README.md                                  model card
+Example-30B-A3B-Q4_K_M-exampleengine/
+  omk.yaml                                       the manifest
+  README.md                                      model card
   model/
-    Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
-    Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf
+    Example-30B-A3B-Q4_K_M-00001-of-00002.gguf
+    Example-30B-A3B-Q4_K_M-00002-of-00002.gguf
     mmproj-BF16.gguf
     LICENSE
   engine/
     macos-arm64-metal/
-      llama-b12977-bin-macos-arm64.tar.gz    the official release asset, as published
+      example-engine-1.4.0-macos-arm64.tar.gz    the official release asset, as published
 ```
 
 - The manifest **must** be named `omk.yaml` and sit at the root of the kit.
@@ -45,30 +45,30 @@ other way of moving a kit is equally valid.
 
 ```yaml
 omk: "0.1"
-name: Qwen4-35B-A3B-UD-Q4_K_M
+name: Example-30B-A3B-Q4_K_M-exampleengine
 version: "1"                          # the kit's own version, raised when its files change
 
 model:
-  repo: Qwen/Qwen4-35B-A3B            # the original model
+  repo: acme/Example-30B-A3B          # the original model
   license: apache-2.0
   type: [text]                        # text, image, video, audio, embedding
   capabilities: [vision, tools, reasoning]
   openness: open-weights              # or open-source
   quantization:
-    by: Unsloth
-    repo: unsloth/Qwen4-35B-A3B-GGUF
-    variant: UD-Q4_K_M
+    by: Example Labs
+    repo: example-labs/Example-30B-A3B-GGUF
+    variant: Q4_K_M
     revision: "<commit>"
   sources:                            # optional, links only
     paper: "<url>"
   load: file                          # file (default) or folder
   files:
-    - file: model/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
+    - file: model/Example-30B-A3B-Q4_K_M-00001-of-00002.gguf
       role: weights
-      url: https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/<commit>/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
+      url: https://example.org/example-labs/Example-30B-A3B-GGUF/<commit>/Example-30B-A3B-Q4_K_M-00001-of-00002.gguf
       sha256: "<hash>"
       size: 19912345600
-    - file: model/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf
+    - file: model/Example-30B-A3B-Q4_K_M-00002-of-00002.gguf
       role: weights-part
       url: "<url>"
       sha256: "<hash>"
@@ -84,26 +84,25 @@ model:
       size: 11357
 
 engine:
-  name: llama.cpp
+  name: example-engine
   kind: binary                        # binary or python
-  release: https://github.com/ggml-org/llama.cpp/releases/tag/b12977
-  compatible: ">=b12977"
-  tested: b12977
+  release: https://example.org/example-engine/releases/v1.4.0
+  compatible: ">=1.4.0"
+  tested: "1.4.0"
   platforms:
     macos-arm64-metal:
       assets:
-        - file: engine/macos-arm64-metal/llama-b12977-bin-macos-arm64.tar.gz
-          url: https://github.com/ggml-org/llama.cpp/releases/download/b12977/llama-b12977-bin-macos-arm64.tar.gz
+        - file: engine/macos-arm64-metal/example-engine-1.4.0-macos-arm64.tar.gz
+          url: https://example.org/example-engine/releases/v1.4.0/example-engine-1.4.0-macos-arm64.tar.gz
           sha256: "<hash>"
           size: 38123456
   launch:
-    command: ["{engine}/llama-b12977/llama-server"]
+    command: ["{engine}/example-engine-1.4.0/example-server"]
     args:
-      - ["-m", "{weights}"]
-      - ["--mmproj", "{mmproj}"]
+      - ["--model", "{weights}"]
+      - ["--projector", "{mmproj}"]
       - ["--host", "127.0.0.1", "--port", "{port}"]
-      - ["-c", "{context}"]
-      - ["-np", "1"]
+      - ["--context", "{context}"]
       - "{recipe.args}"
     ready: { http: /health }
     api: /v1
@@ -116,7 +115,7 @@ requires:
 
 recipe:
   context: 16384
-  args: ["--lazy-mode", "auto"]
+  args: ["--flash-attention"]
   sampling: { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0 }
   reasoning:
     default: low
@@ -130,7 +129,7 @@ tested_on:
   - platform: macos-arm64-metal
     machine: Apple M2 Pro, 32 GB
     os: macOS 26.2
-    engine: b12977
+    engine: "1.4.0"
     context: 16384
     results:
       short:  { prompt_tokens: 131, prompt_tps: 210.4, generated: 512, generation_tps: 29.1 }
@@ -142,9 +141,9 @@ tested_on:
     fingerprint: "<hash>"
 
 credits:
-  model: Alibaba Qwen
-  quantization: Unsloth
-  engine: ggml-org
+  model: Acme
+  quantization: Example Labs
+  engine: Example Engine authors
   kit: "<kit author>"
   attribution: "<the sentence the model's authors ask to show, if any>"
 ```
@@ -198,9 +197,9 @@ license requires them in copies.
 **Model files are data.** Code comes only from the engine (§4), so a model file **must not** be
 in a format whose loading can run code, and the model folder **must not** carry code:
 
-- accepted, among others: GGUF, safetensors (also the format of MLX), ONNX, Core ML, OpenVINO IR,
+- accepted, among others: GGUF, safetensors, ONNX, Core ML, OpenVINO IR,
   and the plain JSON and text files of tokenizers and configurations;
-- refused: Python pickle, which PyTorch's `.bin`, `.pt`, `.pth` and `.ckpt` files contain;
+- refused: Python pickle, which checkpoints in `.bin`, `.pt`, `.pth` and `.ckpt` files contain;
   archives holding a pickle; NumPy arrays of Python objects; Python source (the "remote code" of
   some model repositories); native libraries and executables.
 
@@ -218,8 +217,8 @@ refused, not let through:
    safetensors (an 8-byte little-endian header length, then `{`), a NumPy array, ONNX (an `.onnx`
    file starting with the protobuf field `ir_version`), or text (UTF-8, no NUL).
 3. Otherwise it is accepted as raw tensor data only under an extension of raw data: `.bin`, `.data`,
-   `.onnx_data`, `.weight`, `.weights`, `.model`, `.tiktoken`, `.mlmodel`, `.pb`, `.mil`. This is how
-   OpenVINO, Core ML and ONNX external data store their weights.
+   `.onnx_data`, `.weight`, `.weights`, `.model`, `.tiktoken`, `.mlmodel`, `.pb`, `.mil`, `.experts`,
+   `.pack`.
 4. Anything else is refused. The list grows when a real format needs it.
 
 A model file's name **must not** end in an extension of code or pickle either (`.py`, `.so`,
@@ -229,7 +228,7 @@ files the manifest does not list (§1): an engine that loads a folder would load
 ### 2.3 Engine
 
 `tested` is the build the measurements come from. `compatible` is informational, for people: the
-builds the author expects to work, such as `">=b12977"`. A client does not act on it, since a kit
+builds the author expects to work, such as `">=1.4.0"`. A client does not act on it, since a kit
 carries exactly one build.
 
 **The engine is carried as its official release assets, exactly as published** (§4). Each platform
@@ -359,8 +358,8 @@ recipe and took the measurements. `model`, `engine` and `kit` are required. Nobo
 author of work that isn't theirs.
 
 `attribution` is optional. It holds the sentence the authors of the model ask to be shown wherever
-it is redistributed, word for word, such as "Built with Llama" or the line a `NOTICE` file asks
-for. A client that presents a kit to people, in a model card or an application, **should** show it.
+it is redistributed, word for word, such as a line the model's license requires or the line a
+`NOTICE` file asks for. A client that presents a kit to people, in a model card or an application, **should** show it.
 
 The publisher of a kit is responsible for having the right to redistribute its files and for
 meeting their licenses. Checks made by a client are aids and do not establish that a kit complies.
@@ -438,7 +437,7 @@ part of the format.
    | `medium` | about 4,100 tokens | a working document |
    | `long` | about 14,200 tokens | the 16,384 context, nearly full |
 
-   Token counts vary with the tokenizer; these are Qwen's. The `long` prompt leaves room for the
+   Token counts vary with the tokenizer. The `long` prompt leaves room for the
    512 output tokens with any tokenizer up to about 10% less efficient.
 
 4. For each prompt record the prompt tokens, the tokens generated, the prompt processing speed and
@@ -535,20 +534,20 @@ People get kits by name. A kit name has the form
 `org`, `kit` and `version` start with a letter or a digit and hold only letters, digits, `.`, `_`
 and `-`, with no `..`.
 
-Examples: `acme/Qwen4-35B-A3B-UD-Q4_K_M-llamacpp-OMK`,
-`acme/Qwen4-35B-A3B-UD-Q4_K_M-llamacpp-OMK:2`, `example.org/team/my-kit-OMK`.
+Examples: `acme/Example-30B-A3B-Q4_K_M-exampleengine-OMK`,
+`acme/Example-30B-A3B-Q4_K_M-exampleengine-OMK:2`, `example.org/team/my-kit-OMK`.
 
 A kit's name **should** end in `-OMK`, the way names on model hosts already end in the format of
 their files: whoever browses a host sees a package ready to run, not bare weights, and a search for
-`OMK` finds every kit. Where a host's pages carry tags, as Hugging Face's model cards do, a kit
+`OMK` finds every kit. Where a host's pages carry tags, a kit
 **should** also carry the tag `omk`. Neither makes a folder a kit: only a valid `omk.yaml` does
 (§2), and a client **must not** take a folder for a kit because of its name.
 
 Before `-OMK`, a kit's name **should** carry its engine, written as its authors name it, in lower
-case, with no dots or hyphens (`llamacpp` for llama.cpp, `mlxlm` for mlx-lm, `prism` for Prism ML's
-build of llama.cpp). The same weights can run on more than one engine, and an engine runs only on
+case, with no dots or hyphens (`exampleengine` for Example Engine, `fastlm` for fast-lm, `acmecpp`
+for acme.cpp). The same weights can run on more than one engine, and an engine runs only on
 some machines, so whoever browses a host tells the kits apart before downloading. A manifest `name`
-usually ends the same way, as in `Qwen4-35B-A3B-UD-Q4_K_M-llamacpp`. The engine in a name is a label
+usually ends the same way, as in `Example-30B-A3B-Q4_K_M-exampleengine`. The engine in a name is a label
 for people, like the rest of the name. A client **must not** rely on it, and shows where the engine
 really comes from (§3).
 

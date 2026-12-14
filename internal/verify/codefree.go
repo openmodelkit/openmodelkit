@@ -39,6 +39,7 @@ func CodeFree(kit *manifest.Kit) error {
 var rawData = map[string]bool{
 	".bin": true, ".data": true, ".onnx_data": true, ".weight": true, ".weights": true,
 	".model": true, ".tiktoken": true, ".mlmodel": true, ".pb": true, ".mil": true,
+	".experts": true, ".pack": true,
 }
 
 func codeIn(p string) (string, error) {
