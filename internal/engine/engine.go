@@ -407,6 +407,13 @@ type Options struct {
 
 // Start prepares nothing: it launches a prepared engine and waits until it is ready.
 func Start(ctx context.Context, s *store.Store, kit *manifest.Kit, platform string, prepared *Prepared, opt Options) (*Running, error) {
+	// The engine may not add files to a kit of the store (store.Seal). A kit pulled by an older omk
+	// is sealed here, on its first run.
+	if s.InStore(kit.Dir) {
+		if err := store.Seal(kit.Dir); err != nil {
+			return nil, err
+		}
+	}
 	port := opt.Port
 	if port == 0 {
 		var err error

@@ -662,6 +662,12 @@ of its blob and takes twice the space. A client should warn when the store is ch
   lower case; one from a local folder under `kits/local/<name>`. The store holds one version of
   each kit: pulling another version replaces the folder's files, and files the new manifest does not
   list are removed.
+- A client **should** keep the folders of a kit read-only once the kit is complete, and open them
+  only for its own changes (another version, a manifest it rewrites, removing the kit). An engine
+  that keeps a cache beside the files it reads would otherwise add a file the manifest does not list,
+  and the kit would fail its next check (§1). Only the folders: the files are links to blobs, shared
+  with other kits and sometimes with other tools. Where the system lets programs write into a
+  read-only folder, this protection is absent.
 - **Engines, interpreters and environments** are what a client prepared from a kit's assets
   (§2.3). A key is the first 24 hex digits of the SHA-256 of some hashes, each followed by `\n`:
   for `engines/`, the platform's assets in manifest order; for `pythons/`, the interpreter alone (its

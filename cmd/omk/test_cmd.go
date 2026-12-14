@@ -127,7 +127,7 @@ func cmdTest(ctx context.Context, args []string) error {
 		if err != nil {
 			return err
 		}
-		if err := manifest.WriteFile(kit.Dir, raw); err != nil {
+		if err := s.EditKit(kit.Dir, func() error { return manifest.WriteFile(kit.Dir, raw) }); err != nil {
 			return err
 		}
 		written = true

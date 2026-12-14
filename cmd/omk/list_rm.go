@@ -133,7 +133,7 @@ func cmdRm(_ context.Context, args []string) error {
 		if err != nil || strings.HasPrefix(rel, "..") {
 			return fmt.Errorf("%s is not in omk's store: omk only removes kits it pulled, never your own folders", kit.Dir)
 		}
-		if err := os.RemoveAll(kit.Dir); err != nil {
+		if err := store.RemoveKit(kit.Dir); err != nil {
 			return err
 		}
 		removeEmptyParents(filepath.Dir(kit.Dir), kitsRoot)

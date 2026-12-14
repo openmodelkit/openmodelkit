@@ -150,7 +150,7 @@ func cmdPull(ctx context.Context, args []string) error {
 	}
 	if kit, err := manifest.LoadUnchecked(dir); err == nil {
 		if err := verify.CodeFree(kit); err != nil {
-			_ = os.RemoveAll(dir)
+			_ = store.RemoveKit(dir)
 			pruneBlobs(s)
 			return err
 		}
@@ -269,7 +269,7 @@ func hashKit(u *ui.UI, s *store.Store, kit *manifest.Kit) ([]byte, error) {
 		})
 	}
 
-	if err := manifest.WriteFile(kit.Dir, raw); err != nil {
+	if err := s.EditKit(kit.Dir, func() error { return manifest.WriteFile(kit.Dir, raw) }); err != nil {
 		return nil, err
 	}
 	return raw, nil

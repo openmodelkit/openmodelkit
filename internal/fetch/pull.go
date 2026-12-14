@@ -173,6 +173,10 @@ func Pull(ctx context.Context, s *store.Store, src Source, storePath string, raw
 	}
 	kitDir := filepath.Join(kitsDir, storePath)
 
+	// A kit already here is sealed (store.Seal): open it for this pull, which seals it again.
+	if err := store.Unseal(kitDir); err != nil {
+		return "", err
+	}
 	// The manifest goes in first, under a name of its own, so a client cleaning the store meanwhile
 	// sees which blobs this pull is bringing in and keeps them (spec §8.3).
 	if err := os.MkdirAll(kitDir, 0o755); err != nil {
@@ -237,6 +241,9 @@ func Pull(ctx context.Context, s *store.Store, src Source, storePath string, raw
 	}
 	_ = os.Remove(pending)
 	removeOrphans(kitDir, m)
+	if err := store.Seal(kitDir); err != nil {
+		return "", err
+	}
 	return kitDir, nil
 }
 

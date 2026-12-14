@@ -136,6 +136,9 @@ func storeMove(u *ui.UI, from *store.Store, dir string) error {
 				}
 			}
 		}
+		if err := store.Seal(dst); err != nil {
+			return err
+		}
 	}
 	for _, c := range []string{"authentic.json", "update.json"} {
 		if b, err := os.ReadFile(filepath.Join(oldRoot, "cache", c)); err == nil {
@@ -156,6 +159,7 @@ func storeMove(u *ui.UI, from *store.Store, dir string) error {
 
 	// Everything is verified in the new place: remove the old copy. Only omk's own folders go; the
 	// old root itself stays (on macOS it is also where the configuration file lives).
+	_ = store.Unseal(filepath.Join(oldRoot, "kits"))
 	for _, d := range []string{"blobs", "kits", "engines", "pythons", "envs", "logs", "cache"} {
 		_ = os.RemoveAll(filepath.Join(oldRoot, d))
 	}

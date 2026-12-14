@@ -7,6 +7,16 @@ Changes to `omk` and to the specification, newest first. Changes to the format a
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-14
+
+### Fixed
+
+- A kit could refuse to start the second time it ran: an engine that keeps a cache beside the files
+  it reads left a file the manifest does not list. `omk` now keeps the folders of a kit in the store
+  read-only, and opens them only for its own changes. A kit pulled before is sealed on its next run.
+  Windows lets programs write into read-only folders, so there nothing changes.
+- *Spec*: a client should keep the folders of a kit read-only once the kit is complete.
+
 ## [0.3.0] - 2026-12-14
 
 ### Changed
@@ -57,6 +67,7 @@ Publishing a kit now takes two commands.
 First release: specification 0.1, its JSON schema, and `omk` with `run`, `pull`, `verify`,
 `check`, `test`, `list`, `rm`, `hash`, `store` and `info`, for macOS, Linux and Windows.
 
+[0.3.1]: https://github.com/openmodelkit/openmodelkit/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/openmodelkit/openmodelkit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/openmodelkit/openmodelkit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/openmodelkit/openmodelkit/releases/tag/v0.1.0
