@@ -42,6 +42,20 @@ training a model: anyone who gets a model running well can share their working s
    files and their hashes, so any tool or app can use the same format and share the same local
    store.
 
+## Why not existing solutions?
+
+Existing local AI apps and runtimes are tied to their own stack and can only support the models and
+engines they integrate. As both open-weight models and specialized engines keep multiplying, the
+number of optimized combinations grows exponentially, and no single app can keep up with all of them.
+
+Open Model Kit sits at a different layer. It is an open packaging format for any working combination
+of weights, engine build, and settings. Whenever a new architecture, quantization format, or faster
+engine arrives, anyone who gets it running well on their machine can package that setup as a kit so
+others can verify and run it right away. Any app or runtime can adopt the format and share the same
+local store.
+
+See [Prior art](docs/prior-art.md) for how OMK relates to existing formats and tools.
+
 ## Start using Open Model Kit
 
 Use the reference tool to pull, verify, run, and test kits on macOS, Linux, and Windows, or read
