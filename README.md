@@ -58,8 +58,42 @@ See [Prior art](docs/prior-art.md) for how OMK relates to existing formats and t
 
 ## Start using Open Model Kit
 
-Use the reference tool to pull, verify, run, and test kits on macOS, Linux, and Windows, or read
-the specification to build support into your own app.
+Use `omk`, the reference tool for macOS, Linux, and Windows, or read the specification to build
+support into your own app.
+
+**1. Install `omk`**
+
+macOS and Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/openmodelkit/openmodelkit/main/install.sh | sh
+```
+
+Windows (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/openmodelkit/openmodelkit/main/install.ps1 | iex
+```
+
+**2. Run a kit.** `omk` checks whether your machine fits, verifies every file, and starts the model
+offline.
+
+```bash
+omk run <author>/<kit>
+```
+
+**3. Share your own.** Put the model files in `./example-kit/model/` and the engine release in
+`./example-kit/engine/<platform>/`. `omk build` generates the manifest, hashes every file, runs the
+standard test, and writes the model card. `omk push` publishes the kit to Hugging Face using your
+token (`hf auth login` or `HF_TOKEN`), copying weights already on the Hub server-side so they do not
+leave your machine. Pass `--out <folder>` to export for any other host.
+
+```bash
+omk build ./example-kit -t <author>/<kit>
+omk push ./example-kit
+```
+
+## Learn more
 
 - **[Install and run your first kit →](docs/cli.md)** CLI guide and commands
 - **[Read Specification 0.1 →](spec/omk-0.1.md)** format, security model, and client guide
