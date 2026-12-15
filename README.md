@@ -82,14 +82,32 @@ offline.
 omk run <author>/<kit>
 ```
 
-**3. Share your own.** Put the model files in `./example-kit/model/` and the engine release in
-`./example-kit/engine/<platform>/`. `omk build` generates the manifest, hashes every file, runs the
-standard test, and writes the model card. `omk push` publishes the kit to Hugging Face using your
-token (`hf auth login` or `HF_TOKEN`), copying weights already on the Hub server-side so they do not
-leave your machine. Pass `--out <folder>` to export for any other host.
+**3. Share your own.** Choose a folder, put the weights in `model/`, and put the official engine
+release for each target platform under `engine/` (one folder per `<os>-<arch>-<backend>`).
+
+```text
+example-kit/
+├── model/                  # weights and license
+└── engine/                 # include only the platforms you tested
+    ├── macos-arm64-metal/
+    ├── linux-x64-cuda/
+    ├── windows-x64-vulkan/
+    └── ...
+```
+
+Run `omk build`. On the first run it creates a starter `omk.yaml` with `TODO` fields for how to
+launch the engine, the recipe settings, credits, and license. Fill them in and run it again to hash
+every file, run the standard test, and generate `README.md`.
 
 ```bash
 omk build ./example-kit -t <author>/<kit>
+```
+
+Publish the kit to Hugging Face with your token (`hf auth login` or `HF_TOKEN`), or pass
+`--out <folder>` to export for any other host. Weights already on the Hub are copied server-side
+and never leave your machine.
+
+```bash
 omk push ./example-kit
 ```
 
