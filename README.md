@@ -111,6 +111,13 @@ and never leave your machine.
 omk push ./example-kit
 ```
 
+**4. Let your coding agent do it.** Install the `omk` skill so your agent can pull, run, build, and
+publish kits without you writing `omk.yaml` by hand.
+
+```bash
+npx skills add openmodelkit/openmodelkit
+```
+
 ## Learn more
 
 - **[Install and run your first kit →](docs/cli.md)** CLI guide and commands
