@@ -67,12 +67,18 @@ and tell the user each one that fails.
    `{weights}`, `{port}`, `{context}`). A config file with absolute paths cannot work: the kit
    lives in a different folder on every machine.
 5. **Allowed environment only** (see [references/manifest.md](references/manifest.md)), values
-   without paths. Every other setting is an argument, so it shows in `recipe.args`.
+   without paths. Every other setting is an argument, so it shows in `recipe.args`. An engine
+   configured by environment variables gets an entry point that takes them as arguments and
+   sets them itself.
 6. **Model files are data**, in a format OMK accepts (see the spec's list: GGUF, safetensors,
-   plain text, raw tensor data and others; never code or pickle). Files the engine's setup
-   derives from the weights (converted or repacked files, tables) are fine: generate them once
-   and put them in `model/`. A file that is published somewhere keeps its `url`; a file the
-   user generated has none, and `omk push` uploads it (say how many GB that is).
+   plain text, raw tensor data and others; never code or pickle). A kit only points to files
+   already published, each with its `url`: the host copies them on its side, nobody uploads
+   weights and nobody converts anything. If the engine needs the model in its own layout
+   (converted, sliced or repacked files that a setup script writes on each machine), that layout
+   must be published once on its own, as a model repository, the way quantizers publish theirs;
+   the kit then points to it. Never put such files in the kit and never generate them at first
+   start. Before publishing, tell the user how much `omk push --dry-run` would upload: more than
+   a few MB means a file in the kit should have been published on its own.
 7. **Writes nothing in the kit.** A kit's folders are read-only once installed. Logs, caches and
    other state go to a folder of the engine's own (an argument, or a default in the user's cache).
 
@@ -81,11 +87,11 @@ When a requirement fails:
 - **The user owns the engine**: propose a kit-ready release. Usually a small entry point
   (`python -m <engine>` or a server binary) that takes the model folder, host, port, context and
   every tuning setting as arguments (so the recipe lives in `recipe.args`, not hidden in the
-  engine) and writes any config it needs internally, published as a release asset (a wheel for
-  Python, an archive for binaries). Make the change in their repository and let them review it
-  and publish the release (a pre-release is fine). Build the kit only from the files that release
-  publishes, downloaded from it: a local build that the release will rebuild can differ by a byte,
-  and the kit would then not verify.
+  engine) and writes any config it needs internally. It is published as a release asset (a
+  wheel for Python, an archive for binaries). Make the change in their repository and let them
+  review it and publish the release (a pre-release is fine). Build the kit only from the files
+  that release publishes, downloaded from it: a local build that the release will rebuild can
+  differ by a byte, and the kit would then not verify.
 - **Someone else owns it**: tell the user what is missing and offer to draft an issue for the
   engine's authors. Never patch, rebuild or repackage someone else's engine.
 - **The gap is in OMK** (a setting that loads nothing, a data format it refuses): tell the user
@@ -93,8 +99,9 @@ When a requirement fails:
 
 ### Step 1. Prepare the folder
 
-Put the model weights (and license file if required) in `model/`, and put the official, untouched
-engine release archives under `engine/<os>-<arch>-<backend>/` (include only platforms you test).
+Put the model files and the model's license file in `model/` from the start (adding a file later
+changes the kit and invalidates its test), and put the official, untouched engine release
+archives under `engine/<os>-<arch>-<backend>/` (include only platforms you test).
 
 ```text
 example-kit/
@@ -150,7 +157,8 @@ Key rules to avoid validation errors
   source `url` so `omk verify --source` and Hugging Face server-side copy work.
 - Before writing a `url`, check that the local file's SHA-256 is the one published there (Hugging
   Face shows it on the file's page and in the `X-Linked-Etag` header). A file can carry another
-  file's name; a wrong `url` fails verification.
+  file's name; a wrong `url` fails verification. When the hash differs, find the published file
+  that has it, or use the published file instead; never upload a local copy of a published file.
 - `model.files` must contain exactly one file with `role: weights`, the model's main file (the
   first shard if split). Check every role the starter manifest guessed. Set `load: folder` when
   the engine takes a folder rather than a file; `{weights}` is then that folder.
