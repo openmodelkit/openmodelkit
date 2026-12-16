@@ -7,6 +7,8 @@ Changes to `omk` and to the specification, newest first. Changes to the format a
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-16
+
 ### Fixed
 
 - `omk build` could write a first manifest that named the wrong file as the weights: with several
@@ -75,6 +77,7 @@ Publishing a kit now takes two commands.
 First release: specification 0.1, its JSON schema, and `omk` with `run`, `pull`, `verify`,
 `check`, `test`, `list`, `rm`, `hash`, `store` and `info`, for macOS, Linux and Windows.
 
+[0.3.2]: https://github.com/openmodelkit/openmodelkit/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/openmodelkit/openmodelkit/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/openmodelkit/openmodelkit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/openmodelkit/openmodelkit/compare/v0.1.0...v0.2.0
