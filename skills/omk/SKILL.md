@@ -49,10 +49,50 @@ local model caches when hashes match.
 
 ## 3. Create and publish a kit
 
+### Step 0. Check that the engine can go in a kit
+
+A kit starts its engine directly: no setup script, no installer, no config file written at
+install time. Before writing anything, check the user's engine against every requirement below
+and tell the user each one that fails.
+
+1. **Published release.** Every engine file is a published release asset (a GitHub release,
+   PyPI, another URL), byte for byte. A local build is not enough.
+2. **Starts directly.** `binary`: an archive holding a server program. `python`: a
+   python-build-standalone `install_only` interpreter plus the complete set of wheels, started
+   as `python -m <module>`. Never a shell script.
+3. **Serves HTTP itself.** An OpenAI-compatible API on `127.0.0.1`, a path that answers `200`
+   when ready, the port taken from an argument. An engine that talks over stdin/stdout needs
+   its HTTP server in the same release.
+4. **Configured by arguments.** Model paths, port and context come from arguments (`{kit}`,
+   `{weights}`, `{port}`, `{context}`). A config file with absolute paths cannot work: the kit
+   lives in a different folder on every machine.
+5. **Allowed environment only** (see [references/manifest.md](references/manifest.md)), values
+   without paths. Other settings go in arguments or in the engine's own defaults.
+6. **Model files are data.** Files the engine's setup derives from the weights (converted or
+   repacked files, tables, tokenizers) are fine: generate them once, put them in `model/`
+   without `url`, and `omk push` uploads them.
+
+When a requirement fails:
+
+- **The user owns the engine**: propose a kit-ready release. Usually a small entry point
+  (`python -m <engine>` or a server binary) that takes the model folder, host, port and context
+  as arguments, writes any config it needs internally and sets its own defaults, published as a
+  release asset (a wheel for Python, an archive for binaries). Make the change in their
+  repository and let them review and tag it.
+- **Someone else owns it**: tell the user what is missing and offer to draft an issue for the
+  engine's authors. Never patch, rebuild or repackage someone else's engine.
+- **The gap is in OMK** (a setting that loads nothing, a data format it refuses): tell the user
+  and suggest an issue on github.com/openmodelkit/openmodelkit.
+
 ### Step 1. Prepare the folder
 
 Put the model weights (and license file if required) in `model/`, and put the official, untouched
 engine release archives under `engine/<os>-<arch>-<backend>/` (include only platforms you test).
+
+For a `python` engine, put in that folder the python-build-standalone `install_only` archive for
+the platform and every wheel the engine needs, downloaded from where they are published (for
+example `pip download <engine> --only-binary=:all: --platform <tag> --python-version <x.y> -d
+engine/<platform>/`).
 
 ```text
 example-kit/
@@ -121,6 +161,9 @@ omk push ./example-kit              # publish to Hugging Face and tag v<version>
 - For any host other than Hugging Face, export the directory layout with
   `omk push ./example-kit --out <folder>` and upload with your own tool.
 - Pass `--reference` to omit files that have a `url` (lighter upload, fetched from source on pull).
+
+Finish by giving the user the kit's name and the one command anyone can use to try it:
+`omk run <author>/<kit>`.
 
 ## 4. Integrate into an app
 
