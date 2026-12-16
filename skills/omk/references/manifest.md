@@ -6,7 +6,7 @@ Valid manifests conform to `schema/omk-0.1.schema.json` (YAML 1.2).
 
 ```yaml
 omk: "0.1"
-name: Example-30B-A3B-Q4_K_M-exampleengine-OMK
+name: Example-30B-A3B-Q4_K_M-exampleengine   # the kit is published as <org>/<name>-OMK
 version: "1"
 
 model:
@@ -62,7 +62,8 @@ engine:
       - "{recipe.args}"
     ready: { http: /health }
     api: /v1
-    ui: /
+    ui: /                              # optional: the engine's own web page
+    model: example                     # optional: the model name to send, for engines that need one
 
 requires:
   macos-arm64-metal:
@@ -86,6 +87,8 @@ credits:
   engine: Example Engine authors
   kit: "<kit author>"
   attribution: "<required attribution text, if any>"
+
+# tested_on: written by omk test / omk build, one line per machine the kit was run on. Never by hand.
 ```
 
 ## Model file roles
@@ -106,7 +109,7 @@ Format `<os>-<arch>-<backend>` matching `^[a-z0-9]+-[a-z0-9]+-[a-z0-9]+$`.
 
 - `os` `macos`, `linux`, `windows`
 - `arch` `arm64`, `x64`
-- `backend` `metal`, `cuda`, `vulkan`, `rocm`, `sycl`, `cpu`
+- `backend` `metal`, `mlx`, `cpu`, `cuda12`, `cuda13`, `vulkan`, `rocm`, `sycl`
 
 A platform entry under `engine.platforms.<platform>` may override `command` and add `env`.
 

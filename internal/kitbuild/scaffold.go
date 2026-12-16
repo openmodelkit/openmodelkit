@@ -82,12 +82,13 @@ func Scaffold(dir string) ([]byte, error) {
 		w("  load: folder")
 	}
 	w("  files:")
-	firstWeights := true
+	roles := modelRoles(model, folder)
 	for _, f := range model {
-		role := modelRole(f, folder, &firstWeights)
 		w("    - file: model/%s", f)
-		if role != "" {
-			w("      role: %s", role)
+		if roles[f] == TODO {
+			w("      role: %s  # weights for the model's main file; the others: weights-part, draft, other ...", TODO)
+		} else {
+			w("      role: %s", roles[f])
 		}
 		w(`      sha256: ""`)
 		w("      size: 0")
@@ -171,31 +172,44 @@ func Scaffold(dir string) ([]byte, error) {
 	return []byte(b.String()), nil
 }
 
-// modelRole guesses a model file's role from its name; the author corrects what is wrong.
-func modelRole(file string, folder bool, firstWeights *bool) string {
-	base := strings.ToLower(path.Base(file))
-	switch {
-	case strings.HasPrefix(base, "license"):
-		return "license"
-	case strings.HasPrefix(base, "notice"):
-		return "notice"
-	case strings.Contains(base, "mmproj"):
-		return "mmproj"
-	case strings.Contains(base, "tokenizer") || base == "vocab.json" || base == "merges.txt":
-		return "tokenizer"
-	case strings.HasSuffix(base, ".json") && folder:
-		return "config"
-	case strings.HasSuffix(base, ".gguf") || strings.HasSuffix(base, ".safetensors"):
-		if m := splitPart.FindStringSubmatch(base); m != nil && m[1] != "00001" {
-			return "weights-part"
+// modelRoles guesses each model file's role from its name. Only what the names settle is filled in:
+// the later shards of a split file are weights-part, and a single main tensor file is the weights.
+// When several files could be the main one, which is the weights is the author's to say, so each
+// is left as TODO rather than guessed.
+func modelRoles(files []string, folder bool) map[string]string {
+	roles := map[string]string{}
+	var main []string
+	for _, f := range files {
+		base := strings.ToLower(path.Base(f))
+		switch {
+		case strings.HasPrefix(base, "license"):
+			roles[f] = "license"
+		case strings.HasPrefix(base, "notice"):
+			roles[f] = "notice"
+		case strings.Contains(base, "mmproj"):
+			roles[f] = "mmproj"
+		case strings.Contains(base, "tokenizer") || base == "vocab.json" || base == "merges.txt":
+			roles[f] = "tokenizer"
+		case strings.HasSuffix(base, ".json") && folder:
+			roles[f] = "config"
+		case strings.HasSuffix(base, ".gguf") || strings.HasSuffix(base, ".safetensors"):
+			if m := splitPart.FindStringSubmatch(base); m != nil && m[1] != "00001" {
+				roles[f] = "weights-part"
+			} else {
+				main = append(main, f)
+			}
+		default:
+			roles[f] = "other"
 		}
-		if *firstWeights {
-			*firstWeights = false
-			return "weights"
-		}
-		return "weights-part"
 	}
-	return "other"
+	for _, f := range main {
+		if len(main) == 1 {
+			roles[f] = "weights"
+		} else {
+			roles[f] = TODO
+		}
+	}
+	return roles
 }
 
 type platformDir struct {

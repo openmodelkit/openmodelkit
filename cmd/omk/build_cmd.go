@@ -47,6 +47,10 @@ func cmdBuild(ctx context.Context, args []string) error {
 		if _, err := ref.Parse(runName); err != nil {
 			return fmt.Errorf("-t %s: %w", runName, err)
 		}
+		// Remembered now, so a build that stops early (TODOs, a missing test) does not lose it.
+		if err := saveDestination(dir, runName); err != nil {
+			return err
+		}
 	}
 	s, err := openStore()
 	if err != nil {
@@ -155,9 +159,6 @@ func cmdBuild(ctx context.Context, args []string) error {
 		if saved := savedDestinations(dir); len(saved) > 0 {
 			runName = saved[0]
 		}
-	} else if err := saveDestination(dir, runName); err != nil {
-		// -t names where the kit is going, so push and later builds use it without asking again.
-		return err
 	}
 	card, written, err := kitbuild.WriteCard(string(existing), m, runName, replaceCard)
 	if err != nil {

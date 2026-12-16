@@ -81,6 +81,36 @@ func TestScaffoldLlamaCpp(t *testing.T) {
 	}
 }
 
+func TestScaffoldLeavesTheWeightsToTheAuthor(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "kit")
+	for _, f := range []string{
+		"model/a-table.gguf",
+		"model/main-00001-of-00002.gguf",
+		"model/main-00002-of-00002.gguf",
+		"engine/macos-arm64-metal/example-engine-1.0.tar.gz",
+	} {
+		write(t, dir, f)
+	}
+	raw, err := Scaffold(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := manifest.Parse(raw)
+	if err != nil {
+		t.Fatalf("scaffold is not valid YAML: %v\n%s", err, raw)
+	}
+	want := map[string]string{
+		"model/a-table.gguf":             TODO,
+		"model/main-00001-of-00002.gguf": TODO,
+		"model/main-00002-of-00002.gguf": "weights-part",
+	}
+	for _, f := range m.Model.Files {
+		if f.Role != want[f.File] {
+			t.Errorf("%s: role %q, want %q (two files could be the main one: the author says which)", f.File, f.Role, want[f.File])
+		}
+	}
+}
+
 func TestScaffoldNeedsFiles(t *testing.T) {
 	dir := t.TempDir()
 	if _, err := Scaffold(dir); err == nil {

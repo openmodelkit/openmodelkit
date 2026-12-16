@@ -7,6 +7,14 @@ Changes to `omk` and to the specification, newest first. Changes to the format a
 
 ## [Unreleased]
 
+### Fixed
+
+- `omk build` could write a first manifest that named the wrong file as the weights: with several
+  model files that could each be the main one, it took the first by name and called the others
+  parts of it. It now leaves their roles as TODO for the author.
+- `omk build -t` forgot the name when the build stopped before the end (TODOs, a missing test), so
+  `omk push` asked for it again. The name is now remembered as soon as it is given.
+
 ## [0.3.1] - 2026-12-14
 
 ### Fixed

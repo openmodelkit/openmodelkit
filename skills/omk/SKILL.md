@@ -67,18 +67,25 @@ and tell the user each one that fails.
    `{weights}`, `{port}`, `{context}`). A config file with absolute paths cannot work: the kit
    lives in a different folder on every machine.
 5. **Allowed environment only** (see [references/manifest.md](references/manifest.md)), values
-   without paths. Other settings go in arguments or in the engine's own defaults.
-6. **Model files are data.** Files the engine's setup derives from the weights (converted or
-   repacked files, tables, tokenizers) are fine: generate them once, put them in `model/`
-   without `url`, and `omk push` uploads them.
+   without paths. Every other setting is an argument, so it shows in `recipe.args`.
+6. **Model files are data**, in a format OMK accepts (see the spec's list: GGUF, safetensors,
+   plain text, raw tensor data and others; never code or pickle). Files the engine's setup
+   derives from the weights (converted or repacked files, tables) are fine: generate them once
+   and put them in `model/`. A file that is published somewhere keeps its `url`; a file the
+   user generated has none, and `omk push` uploads it (say how many GB that is).
+7. **Writes nothing in the kit.** A kit's folders are read-only once installed. Logs, caches and
+   other state go to a folder of the engine's own (an argument, or a default in the user's cache).
 
 When a requirement fails:
 
 - **The user owns the engine**: propose a kit-ready release. Usually a small entry point
-  (`python -m <engine>` or a server binary) that takes the model folder, host, port and context
-  as arguments, writes any config it needs internally and sets its own defaults, published as a
-  release asset (a wheel for Python, an archive for binaries). Make the change in their
-  repository and let them review and tag it.
+  (`python -m <engine>` or a server binary) that takes the model folder, host, port, context and
+  every tuning setting as arguments (so the recipe lives in `recipe.args`, not hidden in the
+  engine) and writes any config it needs internally, published as a release asset (a wheel for
+  Python, an archive for binaries). Make the change in their repository and let them review it
+  and publish the release (a pre-release is fine). Build the kit only from the files that release
+  publishes, downloaded from it: a local build that the release will rebuild can differ by a byte,
+  and the kit would then not verify.
 - **Someone else owns it**: tell the user what is missing and offer to draft an issue for the
   engine's authors. Never patch, rebuild or repackage someone else's engine.
 - **The gap is in OMK** (a setting that loads nothing, a data format it refuses): tell the user
@@ -89,22 +96,32 @@ When a requirement fails:
 Put the model weights (and license file if required) in `model/`, and put the official, untouched
 engine release archives under `engine/<os>-<arch>-<backend>/` (include only platforms you test).
 
-For a `python` engine, put in that folder the python-build-standalone `install_only` archive for
-the platform and every wheel the engine needs, downloaded from where they are published (for
-example `pip download <engine> --only-binary=:all: --platform <tag> --python-version <x.y> -d
-engine/<platform>/`).
-
 ```text
 example-kit/
 ├── model/
 └── engine/
     ├── macos-arm64-metal/
-    ├── linux-x64-cuda/
+    ├── linux-x64-cuda12/
     └── windows-x64-vulkan/
 ```
 
 Platform names follow `<os>-<arch>-<backend>` (`os` is `macos`, `linux`, or `windows`; `arch` is
-`arm64` or `x64`; `backend` is e.g. `metal`, `cuda`, `vulkan`, `rocm`, `cpu`).
+`arm64` or `x64`; `backend` is `metal`, `mlx`, `cpu`, `cuda12`, `cuda13`, `vulkan`, `rocm`, or
+`sycl`).
+
+For a `python` engine, the platform folder holds a python-build-standalone `install_only` archive
+(from its GitHub releases; in its `url`, write `+` as `%2B`) and every wheel the engine needs, for
+the same Python version. Pip resolves the set; OMK never does. `<engine>` is the engine's name on
+PyPI or the URL of its wheel in the engine's published release, and `<wheel-platform-tag>` is
+the platform part of that wheel's file name (for example `macosx_14_0_arm64`).
+
+```bash
+pip install --dry-run --ignore-installed --only-binary=:all: \
+  --platform <wheel-platform-tag> --python-version <x.y> --report report.json <engine>
+```
+
+Download into `engine/<platform>/` exactly the wheels listed in `report.json` (each
+`install[].download_info.url`), and use that same address as the wheel's `url` in `omk.yaml`.
 
 ### Step 2. Generate the starter `omk.yaml`
 
@@ -113,7 +130,12 @@ omk build ./example-kit -t <author>/<kit>
 ```
 
 On the first run, `omk build` inspects `model/` and `engine/`, writes a starter `omk.yaml` with
-`TODO` placeholders, and stops. It publishes nothing.
+`TODO` placeholders, and stops. It publishes nothing. `-t` is remembered for later builds and
+`omk push`.
+
+Names (spec §7): the manifest `name` is the model and quantization followed by the engine's name
+in lower case with no dots or hyphens (`Example-30B-A3B-Q4_K_M-exampleengine`), and the kit is
+published as `<org>/<name>-OMK`. The starter manifest uses the folder's name: correct it.
 
 ### Step 3. Complete `omk.yaml`
 
@@ -126,7 +148,17 @@ Key rules to avoid validation errors
 - Quote version and hash strings (`omk: "0.1"`, `version: "1"`, `tested: "1.4.0"`).
 - Keep weights and engine releases untouched from their original publishers and include their
   source `url` so `omk verify --source` and Hugging Face server-side copy work.
-- `model.files` must contain exactly one file with `role: weights`.
+- Before writing a `url`, check that the local file's SHA-256 is the one published there (Hugging
+  Face shows it on the file's page and in the `X-Linked-Etag` header). A file can carry another
+  file's name; a wrong `url` fails verification.
+- `model.files` must contain exactly one file with `role: weights`, the model's main file (the
+  first shard if split). Check every role the starter manifest guessed. Set `load: folder` when
+  the engine takes a folder rather than a file; `{weights}` is then that folder.
+- Add a `requires` block for each platform: the memory, and the minimum OS, the kit needs.
+- One recipe per kit. `recipe` holds the exact settings that were tested; settings that differ by
+  machine (memory, chip generation) make separate kits, each tested where it runs.
+- `reasoning.levels` are the request fields that select each level, as the engine and the model's
+  template accept them (read the engine's docs or code if unsure).
 - `engine.launch.command` must point to the server binary inside `{engine}/<path>` (for `binary`
   engines) or `["{python}", "-m", "<module>"]` (for `python` engines), never a shell or installer.
 - The engine must bind to `127.0.0.1`, never `0.0.0.0` or `::`.
@@ -145,6 +177,10 @@ executable code, checks license files and credits, runs the standard test on the
 and writes `README.md` (custom text outside `<!-- omk:start -->` and `<!-- omk:end -->` is kept).
 Re-running `omk build` skips completed steps and invalidates stale tests if files or `recipe`
 changed.
+
+The test starts the engine with the model: it needs the memory in `requires`, free, and takes
+minutes. Run `omk build --no-test` first to check everything else, check free memory, then run the
+test. A kit cannot be published, not even with `omk push --dry-run`, without a test result.
 
 ### Step 5. Publish the kit
 
