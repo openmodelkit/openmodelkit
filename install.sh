@@ -30,7 +30,7 @@ base="https://github.com/$repo/releases/download/v$version"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-echo "Downloading omk $version for $os/$arch…"
+echo "Downloading omk $version for $os/$arch..."
 curl -fsSL -o "$tmp/$archive" "$base/$archive"
 curl -fsSL -o "$tmp/checksums.txt" "$base/checksums.txt"
 
